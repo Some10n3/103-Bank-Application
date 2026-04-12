@@ -1,7 +1,9 @@
 package org.example.model;
+import org.example.model.TransactionType;
 
 import java.math.BigDecimal;
 import java.util.*;
+
 
 public class Account {
     private final long id;
@@ -13,7 +15,7 @@ public class Account {
 
         this.id = id;
         this.balance = balance;
-        this.history.add(new Transaction(0L, new BigDecimal("0.00"), "OPEN-ACCOUNT", null));
+        this.history.add(new Transaction(0L, new BigDecimal("0.00"), TransactionType.OPEN_ACCOUNT, null));
 
     }
 
@@ -24,7 +26,7 @@ public class Account {
     public void deposit(BigDecimal depositAmount){
 
         this.balance = this.balance.add(depositAmount);
-        this.history.add(new Transaction(getLatestTxId() + 1, depositAmount, "DEPOSIT", null));
+        this.history.add(new Transaction(getLatestTxId() + 1, depositAmount, TransactionType.DEPOSIT, null));
 
     }
 
@@ -35,8 +37,8 @@ public class Account {
             recievingAccount.balance = recievingAccount.balance.add(transferAmount);
             this.balance = this.balance.subtract(transferAmount);
 
-            this.history.add(new Transaction(getLatestTxId() + 1, transferAmount, "TRANSFER", recievingAccount.getId()));
-            recievingAccount.history.add(new Transaction(recievingAccount.getLatestTxId() + 1, transferAmount, "RECEIVING", null));
+            this.history.add(new Transaction(getLatestTxId() + 1, transferAmount, TransactionType.TRANSFER, recievingAccount.getId()));
+            recievingAccount.history.add(new Transaction(recievingAccount.getLatestTxId() + 1, transferAmount, TransactionType.RECEIVING, null));
 
         }
         else { throw new RuntimeException("Insufficient balance."); }
@@ -48,7 +50,7 @@ public class Account {
         if(checkSufficientAmount(withdrawAmount)) {
 
             this.balance = this.balance.subtract(withdrawAmount);
-            this.history.add(new Transaction(getLatestTxId() + 1, withdrawAmount, "WITHDRAW", null));
+            this.history.add(new Transaction(getLatestTxId() + 1, withdrawAmount, TransactionType.WITHDRAW, null));
 
         }
         else { throw new RuntimeException("Insufficient balance."); }

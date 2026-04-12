@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 import java.util.*;
 
 import org.example.model.Transaction;
+import org.example.model.TransactionType;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.BeforeEach;
 import static org.junit.jupiter.api.Assertions.*;
@@ -44,7 +45,7 @@ class AccountTest {
 
         assertEquals(new BigDecimal("1000.00"), latestTx.getAmount());
 
-        assertEquals("DEPOSIT", latestTx.getType());
+        assertEquals(TransactionType.DEPOSIT, latestTx.getType());
 
         assertNull(latestTx.getReceivingAccountId());
 
@@ -90,8 +91,8 @@ class AccountTest {
         assertEquals(new BigDecimal("1000.00"), latestTx.getAmount());
         assertEquals(new BigDecimal("1000.00"), latestTx2.getAmount());
 
-        assertEquals("TRANSFER", latestTx.getType());
-        assertEquals("RECEIVING", latestTx2.getType());
+        assertEquals(TransactionType.TRANSFER, latestTx.getType());
+        assertEquals(TransactionType.RECEIVING, latestTx2.getType());
 
         assertEquals(latestTx.getReceivingAccountId(), testAccount2.getId());
         assertNull(latestTx2.getReceivingAccountId());
@@ -132,7 +133,7 @@ class AccountTest {
 
         assertEquals(new BigDecimal("1000.00"), latestTx.getAmount());
 
-        assertEquals("WITHDRAW", latestTx.getType());
+        assertEquals(TransactionType.WITHDRAW, latestTx.getType());
 
         assertNull(latestTx.getReceivingAccountId());
 
