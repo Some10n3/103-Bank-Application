@@ -17,33 +17,33 @@ class AccountTest {
 
     @BeforeEach
     void setUp() {
-        testAccount = new Account(1L, new BigDecimal("1000.00"));
-        testAccount2 = new Account(2L, new BigDecimal("0.00"));
+        testAccount = new Account(1L, BigDecimal.valueOf(1000));
+        testAccount2 = new Account(2L, BigDecimal.valueOf(0));
     }
 
     @Test
     void deposit_shouldIncreaseBalance() {
 
-        testAccount.deposit(new BigDecimal("1000.00"));
+        testAccount.deposit(BigDecimal.valueOf(1000));
 
-        assertEquals(new BigDecimal("2000.00"), testAccount.getBalance());
+        assertEquals(BigDecimal.valueOf(2000), testAccount.getBalance());
     }
 
     @Test
     void deposit_shouldLogTransactionHistory() {
 
         List<Transaction> initialHistory = testAccount.getHistory();
-        int initialTxAmount = initialHistory.size();
+        int initialHistorySize = initialHistory.size();
 
-        testAccount.deposit(new BigDecimal("1000.00"));
+        testAccount.deposit(BigDecimal.valueOf(1000));
 
         // Test if Tx is added
-        assertEquals(initialTxAmount + 1, initialHistory.size());
+        assertEquals(initialHistorySize + 1, initialHistory.size());
 
         // Get latest transaction
         Transaction latestTx = initialHistory.getLast();
 
-        assertEquals(new BigDecimal("1000.00"), latestTx.getAmount());
+        assertEquals(BigDecimal.valueOf(1000), latestTx.getAmount());
 
         assertEquals(TransactionType.DEPOSIT, latestTx.getType());
 
@@ -54,17 +54,17 @@ class AccountTest {
     @Test
     void transfer_shouldTransferToAnotherAccount() {
 
-        testAccount.transfer(new BigDecimal("1000.00"), testAccount2);
+        testAccount.transfer(BigDecimal.valueOf(1000), testAccount2);
 
-        assertEquals(new BigDecimal("1000.00"), testAccount2.getBalance());
-        assertEquals(new BigDecimal("0.00"), testAccount.getBalance());
+        assertEquals(BigDecimal.valueOf(1000), testAccount2.getBalance());
+        assertEquals(BigDecimal.valueOf(0), testAccount.getBalance());
     }
 
     @Test
     void transfer_shouldThrowInsufficientAmountException() {
 
         assertThrows(RuntimeException.class, ()-> {
-            testAccount.transfer(new BigDecimal("1001.00"), testAccount2);
+            testAccount.transfer(BigDecimal.valueOf(1001), testAccount2);
         });
 
     }
@@ -73,23 +73,29 @@ class AccountTest {
     void transfer_shouldLogTransactionHistory() {
 
         List<Transaction> initialHistory = testAccount.getHistory();
-        int initialTxAmount = initialHistory.size();
+        int initialHistorySize = initialHistory.size();
 
         List<Transaction> initialHistory2 = testAccount2.getHistory();
-        int initialTxAmount2 = initialHistory2.size();
+        int initialHistorySize2 = initialHistory2.size();
 
-        testAccount.transfer(new BigDecimal("1000.00"), testAccount2);
+        testAccount.transfer(BigDecimal.valueOf(1000), testAccount2);
 
-        // Test if Tx is added
-        assertEquals(initialTxAmount + 1, initialHistory.size());
-        assertEquals(initialTxAmount2 + 1, initialHistory2.size());
+        List<Transaction> transferredHistory = testAccount.getHistory();
+        int transferredHistorySize = transferredHistory.size();
+
+        List<Transaction> transferredHistory2 = testAccount2.getHistory();
+        int transferredHistorySize2 = transferredHistory2.size();
+
+        // Test if history size is increased
+        assertEquals(initialHistorySize + 1, transferredHistorySize);
+        assertEquals(initialHistorySize2 + 1, transferredHistorySize2);
 
         // Get latest transaction
-        Transaction latestTx = initialHistory.getLast();
-        Transaction latestTx2 = initialHistory2.getLast();
+        Transaction latestTx = transferredHistory.getLast();
+        Transaction latestTx2 = transferredHistory2.getLast();
 
-        assertEquals(new BigDecimal("1000.00"), latestTx.getAmount());
-        assertEquals(new BigDecimal("1000.00"), latestTx2.getAmount());
+        assertEquals(BigDecimal.valueOf(1000), latestTx.getAmount());
+        assertEquals(BigDecimal.valueOf(1000), latestTx2.getAmount());
 
         assertEquals(TransactionType.TRANSFER, latestTx.getType());
         assertEquals(TransactionType.RECEIVING, latestTx2.getType());
@@ -102,9 +108,9 @@ class AccountTest {
     @Test
     void withdraw_shouldReduceBalance() {
 
-        testAccount.withdraw(new BigDecimal("1000.00"));
+        testAccount.withdraw(BigDecimal.valueOf(1000));
 
-        assertEquals(new BigDecimal("0.00"), testAccount.getBalance());
+        assertEquals(BigDecimal.valueOf(0), testAccount.getBalance());
 
     }
 
@@ -112,7 +118,7 @@ class AccountTest {
     void withdraw_shouldThrowInsufficientAmountException() {
 
         assertThrows(RuntimeException.class, ()-> {
-            testAccount.withdraw(new BigDecimal("1001.00"));
+            testAccount.withdraw(BigDecimal.valueOf(1001));
         });
 
     }
@@ -121,17 +127,17 @@ class AccountTest {
     void withdraw_shouldLogTransactionHistory() {
 
         List<Transaction> initialHistory = testAccount.getHistory();
-        int initialTxAmount = initialHistory.size();
+        int initialHistorySize = initialHistory.size();
 
-        testAccount.withdraw(new BigDecimal("1000.00"));
+        testAccount.withdraw(BigDecimal.valueOf(1000));
 
         // Test if Tx is added
-        assertEquals(initialTxAmount + 1, initialHistory.size());
+        assertEquals(initialHistorySize + 1, initialHistory.size());
 
         // Get latest transaction
         Transaction latestTx = initialHistory.getLast();
 
-        assertEquals(new BigDecimal("1000.00"), latestTx.getAmount());
+        assertEquals(BigDecimal.valueOf(1000), latestTx.getAmount());
 
         assertEquals(TransactionType.WITHDRAW, latestTx.getType());
 
@@ -143,11 +149,11 @@ class AccountTest {
     void checkSufficientAmount_shouldCompareCorrectly() {
 
         // Initial balance is 1000, should return true
-        assertTrue(testAccount.checkSufficientAmount(new BigDecimal("1000.00")));
-        assertTrue(testAccount.checkSufficientAmount(new BigDecimal("1.00")));
+        assertTrue(testAccount.checkSufficientAmount(BigDecimal.valueOf(1000)));
+        assertTrue(testAccount.checkSufficientAmount(BigDecimal.valueOf(1)));
 
         // Initial balance is 1000, should return false
-        assertFalse(testAccount.checkSufficientAmount(new BigDecimal("1001.00")));
+        assertFalse(testAccount.checkSufficientAmount(BigDecimal.valueOf(1001)));
 
     }
 

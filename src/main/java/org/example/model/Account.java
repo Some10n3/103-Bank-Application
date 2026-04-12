@@ -15,7 +15,7 @@ public class Account {
 
         this.id = id;
         this.balance = balance;
-        this.history.add(new Transaction(0L, new BigDecimal("0.00"), TransactionType.OPEN_ACCOUNT, null));
+        this.history.add(new Transaction(0L, BigDecimal.valueOf(0), TransactionType.OPEN_ACCOUNT, null));
 
     }
 
@@ -32,17 +32,17 @@ public class Account {
 
     }
 
-    public void transfer(BigDecimal transferAmount, Account recievingAccount){
+    public void transfer(BigDecimal transferAmount, Account receivingAccount){
 
         validateAmount(transferAmount);
 
         if(checkSufficientAmount(transferAmount)) {
 
-            recievingAccount.balance = recievingAccount.balance.add(transferAmount);
+            receivingAccount.balance = receivingAccount.balance.add(transferAmount);
             this.balance = this.balance.subtract(transferAmount);
 
-            this.history.add(new Transaction(getLatestTxId() + 1, transferAmount, TransactionType.TRANSFER, recievingAccount.getId()));
-            recievingAccount.history.add(new Transaction(recievingAccount.getLatestTxId() + 1, transferAmount, TransactionType.RECEIVING, null));
+            this.history.add(new Transaction(getLatestTxId() + 1, transferAmount, TransactionType.TRANSFER, receivingAccount.getId()));
+            receivingAccount.history.add(new Transaction(receivingAccount.getLatestTxId() + 1, transferAmount, TransactionType.RECEIVING, null));
 
         }
         else { throw new RuntimeException("Insufficient balance."); }
@@ -75,7 +75,7 @@ public class Account {
 
     public void validateAmount(BigDecimal amount) {
 
-        if (amount == null || amount.compareTo(BigDecimal.ZERO) >= 0) {
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException(
                     "Amount must be positive"
             );

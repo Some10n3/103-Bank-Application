@@ -1,5 +1,4 @@
 package org.example.model;
-import org.example.model.TransactionType;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -7,22 +6,22 @@ import java.time.LocalDateTime;
 public class Transaction {
 
     private long id;
-    private TransactionType type;
-    private BigDecimal amount;
-    private LocalDateTime timestamp;
-    private Long recievingAccountId;
+    private final TransactionType type;
+    private final BigDecimal amount;
+    private final LocalDateTime timestamp;
+    private final Long receivingAccountId;
 
-    public Transaction(long id, BigDecimal amount, TransactionType type, Long recievingAccountId) {
+    public Transaction(long id, BigDecimal amount, TransactionType type, Long receivingAccountId) {
         this.amount = amount;
         this.type = type;
         this.timestamp = LocalDateTime.now();
-        this.recievingAccountId = recievingAccountId;
+        this.receivingAccountId = receivingAccountId;
     }
 
     public long getId() { return this.id; }
     public TransactionType getType() { return this.type; }
     public BigDecimal getAmount() { return this.amount; }
     public LocalDateTime getTimestamp() { return this.timestamp; }
-    public Long getReceivingAccountId() { return this.recievingAccountId; }
+    public Long getReceivingAccountId() { return this.receivingAccountId; }
 
 }
