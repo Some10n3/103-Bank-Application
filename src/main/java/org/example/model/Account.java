@@ -25,12 +25,16 @@ public class Account {
 
     public void deposit(BigDecimal depositAmount){
 
+        validateAmount(depositAmount);
+
         this.balance = this.balance.add(depositAmount);
         this.history.add(new Transaction(getLatestTxId() + 1, depositAmount, TransactionType.DEPOSIT, null));
 
     }
 
     public void transfer(BigDecimal transferAmount, Account recievingAccount){
+
+        validateAmount(transferAmount);
 
         if(checkSufficientAmount(transferAmount)) {
 
@@ -46,6 +50,8 @@ public class Account {
     }
 
     public void withdraw(BigDecimal withdrawAmount){
+
+        validateAmount(withdrawAmount);
 
         if(checkSufficientAmount(withdrawAmount)) {
 
@@ -67,4 +73,13 @@ public class Account {
 
     public long getLatestTxId() { return history.size() - 1; }
 
+    public void validateAmount(BigDecimal amount) {
+
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) >= 0) {
+            throw new IllegalArgumentException(
+                    "Amount must be positive"
+            );
+        }
+
+    }
 }
