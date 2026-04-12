@@ -1,5 +1,6 @@
 package org.example.model;
 import org.example.model.TransactionType;
+import org.example.model.exception.InsufficientFundsException;
 
 import java.math.BigDecimal;
 import java.util.*;
@@ -36,6 +37,12 @@ public class Account {
 
         validateAmount(transferAmount);
 
+        if (this.id == receivingAccount.getId()) {
+            throw new IllegalArgumentException(
+                    "Cannot transfer to the same account"
+            );
+        }
+
         if(checkSufficientAmount(transferAmount)) {
 
             receivingAccount.balance = receivingAccount.balance.add(transferAmount);
@@ -45,7 +52,7 @@ public class Account {
             receivingAccount.history.add(new Transaction(receivingAccount.getLatestTxId() + 1, transferAmount, TransactionType.RECEIVING, null));
 
         }
-        else { throw new RuntimeException("Insufficient balance."); }
+        else { throw new InsufficientFundsException("Insufficient balance."); }
 
     }
 
@@ -59,7 +66,7 @@ public class Account {
             this.history.add(new Transaction(getLatestTxId() + 1, withdrawAmount, TransactionType.WITHDRAW, null));
 
         }
-        else { throw new RuntimeException("Insufficient balance."); }
+        else { throw new InsufficientFundsException("Insufficient balance."); }
 
     }
 
@@ -77,9 +84,10 @@ public class Account {
 
         if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException(
-                    "Amount must be positive"
+                    "Amount must be positive and not null"
             );
         }
 
     }
+
 }
