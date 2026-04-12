@@ -2,7 +2,9 @@ package org.example;
 import org.example.model.Account;
 
 import java.math.BigDecimal;
+import java.util.*;
 
+import org.example.model.Transaction;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.BeforeEach;
 import static org.junit.jupiter.api.Assertions.*;
@@ -27,6 +29,28 @@ class AccountTest {
     }
 
     @Test
+    void deposit_shouldLogTransactionHistory() {
+
+        List<Transaction> initialHistory = testAccount.getHistory();
+        int initialTxAmount = initialHistory.size();
+
+        testAccount.deposit(new BigDecimal("1000.00"));
+
+        // Test if Tx is added
+        assertEquals(initialTxAmount + 1, initialHistory.size());
+
+        // Get latest transaction
+        Transaction latestTx = initialHistory.getLast();
+
+        assertEquals(new BigDecimal("1000.00"), latestTx.getAmount());
+
+        assertEquals("DEPOSIT", latestTx.getType());
+
+        assertNull(latestTx.getReceivingAccountId());
+
+    }
+
+    @Test
     void transfer_shouldTransferToAnotherAccount() {
 
         testAccount.transfer(new BigDecimal("1000.00"), testAccount2);
@@ -41,6 +65,36 @@ class AccountTest {
         assertThrows(RuntimeException.class, ()-> {
             testAccount.transfer(new BigDecimal("1001.00"), testAccount2);
         });
+
+    }
+
+    @Test
+    void transfer_shouldLogTransactionHistory() {
+
+        List<Transaction> initialHistory = testAccount.getHistory();
+        int initialTxAmount = initialHistory.size();
+
+        List<Transaction> initialHistory2 = testAccount2.getHistory();
+        int initialTxAmount2 = initialHistory2.size();
+
+        testAccount.transfer(new BigDecimal("1000.00"), testAccount2);
+
+        // Test if Tx is added
+        assertEquals(initialTxAmount + 1, initialHistory.size());
+        assertEquals(initialTxAmount2 + 1, initialHistory2.size());
+
+        // Get latest transaction
+        Transaction latestTx = initialHistory.getLast();
+        Transaction latestTx2 = initialHistory2.getLast();
+
+        assertEquals(new BigDecimal("1000.00"), latestTx.getAmount());
+        assertEquals(new BigDecimal("1000.00"), latestTx2.getAmount());
+
+        assertEquals("TRANSFER", latestTx.getType());
+        assertEquals("RECEIVING", latestTx2.getType());
+
+        assertEquals(latestTx.getReceivingAccountId(), testAccount2.getId());
+        assertNull(latestTx2.getReceivingAccountId());
 
     }
 
@@ -63,6 +117,28 @@ class AccountTest {
     }
 
     @Test
+    void withdraw_shouldLogTransactionHistory() {
+
+        List<Transaction> initialHistory = testAccount.getHistory();
+        int initialTxAmount = initialHistory.size();
+
+        testAccount.withdraw(new BigDecimal("1000.00"));
+
+        // Test if Tx is added
+        assertEquals(initialTxAmount + 1, initialHistory.size());
+
+        // Get latest transaction
+        Transaction latestTx = initialHistory.getLast();
+
+        assertEquals(new BigDecimal("1000.00"), latestTx.getAmount());
+
+        assertEquals("WITHDRAW", latestTx.getType());
+
+        assertNull(latestTx.getReceivingAccountId());
+
+    }
+
+    @Test
     void checkSufficientAmount_shouldCompareCorrectly() {
 
         // Initial balance is 1000, should return true
@@ -73,4 +149,6 @@ class AccountTest {
         assertFalse(testAccount.checkSufficientAmount(new BigDecimal("1001.00")));
 
     }
+
+
 }

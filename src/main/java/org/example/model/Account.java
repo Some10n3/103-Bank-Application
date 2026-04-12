@@ -1,15 +1,20 @@
 package org.example.model;
 
 import java.math.BigDecimal;
+import java.util.*;
 
 public class Account {
     private final long id;
     private BigDecimal balance;
+    private List<Transaction> history = new ArrayList<>();
 
     // constructor
     public Account(long id, BigDecimal balance){
+
         this.id = id;
         this.balance = balance;
+        this.history.add(new Transaction(0L, new BigDecimal("0.00"), "OPEN-ACCOUNT", null));
+
     }
 
     // getters
@@ -17,30 +22,47 @@ public class Account {
     public BigDecimal getBalance() { return this.balance; }
 
     public void deposit(BigDecimal depositAmount){
+
         this.balance = this.balance.add(depositAmount);
+        this.history.add(new Transaction(getLatestTxId() + 1, depositAmount, "DEPOSIT", null));
+
     }
 
     public void transfer(BigDecimal transferAmount, Account recievingAccount){
+
         if(checkSufficientAmount(transferAmount)) {
+
             recievingAccount.balance = recievingAccount.balance.add(transferAmount);
             this.balance = this.balance.subtract(transferAmount);
+
+            this.history.add(new Transaction(getLatestTxId() + 1, transferAmount, "TRANSFER", recievingAccount.getId()));
+            recievingAccount.history.add(new Transaction(recievingAccount.getLatestTxId() + 1, transferAmount, "RECEIVING", null));
+
         }
-        else {
-            throw new RuntimeException("Insufficient balance.");
-        }
+        else { throw new RuntimeException("Insufficient balance."); }
+
     }
 
     public void withdraw(BigDecimal withdrawAmount){
+
         if(checkSufficientAmount(withdrawAmount)) {
+
             this.balance = this.balance.subtract(withdrawAmount);
+            this.history.add(new Transaction(getLatestTxId() + 1, withdrawAmount, "WITHDRAW", null));
+
         }
-        else {
-            throw new RuntimeException("Insufficient balance.");
-        }
+        else { throw new RuntimeException("Insufficient balance."); }
+
     }
 
     public boolean checkSufficientAmount(BigDecimal amount){
         return this.balance.compareTo(amount) >= 0;
     }
+
+    public List<Transaction> getHistory() {
+        return history;
+    }
+
+    public long getLatestTxId() { return history.size() - 1; }
 
 }
